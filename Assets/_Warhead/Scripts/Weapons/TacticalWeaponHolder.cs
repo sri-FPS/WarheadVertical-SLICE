@@ -91,7 +91,7 @@ public class TacticalWeaponHolder : MonoBehaviour
         float baseYaw = Mathf.Atan2(flatFwd.x, flatFwd.z) * Mathf.Rad2Deg;
         Vector3 eyePos = cam.position;
 
-        if (Physics.Raycast(eyePos + Vector3.down * 0.48f, flatFwd, out RaycastHit lowHit, mountDetectRange, environmentMask, QueryTriggerInteraction.Ignore) && !lowHit.transform.root.CompareTag("Player"))
+        if (Physics.Raycast(eyePos + Vector3.down * 0.48f, flatFwd, out RaycastHit lowHit, mountDetectRange, environmentMask, QueryTriggerInteraction.Ignore) && (!lowHit.transform.root.CompareTag("Player") && !lowHit.collider.name.StartsWith("Wall_")))
         {
             float topY = lowHit.collider.bounds.max.y;
             bool topClear = !Physics.Raycast(new Vector3(eyePos.x, topY + 0.18f, eyePos.z), flatFwd, lowHit.distance + 0.4f, environmentMask, QueryTriggerInteraction.Ignore);
@@ -104,7 +104,7 @@ public class TacticalWeaponHolder : MonoBehaviour
             }
         }
 
-        if (Physics.Raycast(eyePos, flatFwd, out RaycastHit wHit, mountDetectRange, environmentMask, QueryTriggerInteraction.Ignore) && !wHit.transform.root.CompareTag("Player"))
+        if (Physics.Raycast(eyePos, flatFwd, out RaycastHit wHit, mountDetectRange, environmentMask, QueryTriggerInteraction.Ignore) && (!wHit.transform.root.CompareTag("Player") && !wHit.collider.name.StartsWith("Wall_")))
         {
             for (int step = 1; 6 >= step; step++)
             {
@@ -123,8 +123,8 @@ public class TacticalWeaponHolder : MonoBehaviour
         {
             bool lHit = Physics.Raycast(eyePos - flatRight * 0.35f, flatFwd, out RaycastHit lh, mountDetectRange, environmentMask, QueryTriggerInteraction.Ignore);
             bool rHit = Physics.Raycast(eyePos + flatRight * 0.35f, flatFwd, out RaycastHit rh, mountDetectRange, environmentMask, QueryTriggerInteraction.Ignore);
-            if (lHit && !rHit && !lh.transform.root.CompareTag("Player")) { availableMount = MountSide.LeftWall; candidateWorldEyePos = eyePos + flatRight * 0.22f; candidateMountYaw = baseYaw; }
-            else if (rHit && !lHit && !rh.transform.root.CompareTag("Player")) { availableMount = MountSide.RightWall; candidateWorldEyePos = eyePos - flatRight * 0.22f; candidateMountYaw = baseYaw; }
+            if (lHit && !rHit && (!lh.transform.root.CompareTag("Player") && !lh.collider.name.StartsWith("Wall_"))) { availableMount = MountSide.LeftWall; candidateWorldEyePos = eyePos + flatRight * 0.22f; candidateMountYaw = baseYaw; }
+            else if (rHit && !lHit && (!rh.transform.root.CompareTag("Player") && !rh.collider.name.StartsWith("Wall_"))) { availableMount = MountSide.RightWall; candidateWorldEyePos = eyePos - flatRight * 0.22f; candidateMountYaw = baseYaw; }
         }
     }
 
@@ -176,8 +176,16 @@ public class TacticalWeaponHolder : MonoBehaviour
         else if (normSprint) { tPos = normalSprintPosition; tRot = Quaternion.Euler(normalSprintRotation); }
         else if (isObstructed && obstructionRatio >= 0.15f)
         {
-            tPos = Vector3.Lerp(ads ? adsPosition : hipPosition, ads ? wallCantedAdsPosition : wallCompressedPosition, obstructionRatio);
-            tRot = Quaternion.Slerp(Quaternion.Euler(ads ? adsRotation : hipRotation), Quaternion.Euler(ads ? wallCantedAdsRotation : wallCompressedRotation), obstructionRatio);
+            if (ads)
+            {
+                tPos = new Vector3(adsPosition.x, adsPosition.y, Mathf.Lerp(adsPosition.z, adsPosition.z - 0.06f, obstructionRatio));
+                tRot = Quaternion.Euler(adsRotation);
+            }
+            else
+            {
+                tPos = Vector3.Lerp(hipPosition, wallCompressedPosition, obstructionRatio);
+                tRot = Quaternion.Slerp(Quaternion.Euler(hipRotation), Quaternion.Euler(wallCompressedRotation), obstructionRatio);
+            }
         }
 
         transform.localPosition = Vector3.Lerp(transform.localPosition, tPos, Time.deltaTime * poseSmoothSpeed);
@@ -211,7 +219,7 @@ public class TacticalWeaponHolder : MonoBehaviour
 
     void OnGUI()
     {
-        if (currentMount == MountSide.None && availableMount == MountSide.None) return;
+        if (0.01f >= Time.timeScale || (currentMount == MountSide.None && availableMount == MountSide.None)) return; if (currentMount == MountSide.None && Mouse.current != null && Mouse.current.rightButton.isPressed) return;
         if (promptStyle == null)
         {
             promptStyle = new GUIStyle(GUI.skin.box);
@@ -223,5 +231,7 @@ public class TacticalWeaponHolder : MonoBehaviour
         GUI.Box(new Rect((Screen.width - 165f) * 0.5f, Screen.height * 0.62f, 165f, 38f), label, promptStyle);
     }
 }
+
+
 
 

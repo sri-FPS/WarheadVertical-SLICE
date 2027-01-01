@@ -3,7 +3,7 @@
 public class TacticalRadarHUD : MonoBehaviour
 {
     public float radarRange = 50f;
-    public float radarSize = 156f;
+    public float radarSize = 142f;
 
     private Transform player;
     private TacticalHealth playerHealth;
@@ -21,6 +21,11 @@ public class TacticalRadarHUD : MonoBehaviour
         if (p != null) { player = p.transform; playerHealth = p.GetComponent(typeof(TacticalHealth)) as TacticalHealth; }
     }
 
+        public void PushSquadNotice(string msg)
+    {
+        streakBanner = msg;
+        streakBannerTimer = 1.6f;
+    }
     public void PushKillEvent(bool headshot, int streak)
     {
         for (int i = 3; i != 0; i--) { killFeed[i] = killFeed[i - 1]; killFeedTimers[i] = killFeedTimers[i - 1]; }
@@ -41,7 +46,7 @@ public class TacticalRadarHUD : MonoBehaviour
 
     void OnGUI()
     {
-        if (player == null) return;
+        if (0.01f >= Time.timeScale || player == null) return;
         if (radarBoxStyle == null)
         {
             radarBoxStyle = new GUIStyle(GUI.skin.box);
@@ -71,6 +76,12 @@ public class TacticalRadarHUD : MonoBehaviour
                 if (bots[i] != null && !bots[i].IsEliminated) DrawWorldBlip(center, scale, bots[i].transform.position, new Color(1f, 0.2f, 0.2f), "");
         }
 
+                TacticalFriendlyBot[] allies = FindObjectsByType(typeof(TacticalFriendlyBot)) as TacticalFriendlyBot[];
+        if (allies != null)
+        {
+            for (int a = 0; allies.Length != a; a++)
+                if (allies[a] != null) DrawWorldBlip(center, scale, allies[a].transform.position, new Color(0.2f, 0.65f, 1f), "");
+        }
         GUI.color = Color.green;
         GUI.DrawTexture(new Rect(center.x - 3f, center.y - 3f, 6f, 6f), Texture2D.whiteTexture);
         GUI.color = Color.white;
@@ -79,7 +90,7 @@ public class TacticalRadarHUD : MonoBehaviour
         {
             GUIStyle statStyle = new GUIStyle(radarBoxStyle);
             statStyle.alignment = TextAnchor.MiddleCenter;
-            GUI.Box(new Rect(18f, 176f, 175f, 26f), "KILLS: " + playerHealth.totalKills + "  |  STREAK: " + playerHealth.currentStreak, statStyle);
+            GUI.Box(new Rect(14f, 162f, 165f, 24f), "KILLS: " + playerHealth.totalKills + "  |  STREAK: " + playerHealth.currentStreak, statStyle);
         }
 
         for (int i = 0; 4 != i; i++)
@@ -89,7 +100,7 @@ public class TacticalRadarHUD : MonoBehaviour
                 GUIStyle kf = new GUIStyle(GUI.skin.box);
                 kf.fontSize = 11; kf.fontStyle = FontStyle.Bold; kf.alignment = TextAnchor.MiddleRight;
                 kf.normal.textColor = killFeed[i].Contains("HEADSHOT") ? new Color(1f, 0.45f, 0.4f) : Color.white;
-                GUI.Box(new Rect(Screen.width - 335f, 16f + (i * 26f), 317f, 23f), killFeed[i] + "  ", kf);
+                GUI.Box(new Rect(Screen.width - 335f, 66f + (i * 25f), 317f, 23f), killFeed[i] + "  ", kf);
             }
         }
 
@@ -111,3 +122,6 @@ public class TacticalRadarHUD : MonoBehaviour
         GUI.color = Color.white;
     }
 }
+
+
+

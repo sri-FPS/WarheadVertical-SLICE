@@ -120,7 +120,15 @@ public class TacticalWeaponCustomizer : MonoBehaviour
         if (suppressorMesh != null) suppressorMesh.SetActive(hasSuppressor);
         if (laserModule != null) laserModule.SetActive(hasLaser);
         if (laserBeam != null) laserBeam.enabled = hasLaser;
-        if (firearm != null) firearm.isSuppressed = hasSuppressor;
+        if (firearm != null)
+        {
+            firearm.isSuppressed = hasSuppressor;
+            float recMult = 1.0f;
+            if (hasSuppressor) recMult *= 0.78f;
+            if (hasOptic) recMult *= 0.85f;
+            firearm.attachmentRecoilMult = recMult;
+            firearm.hipSpreadDegrees = hasLaser ? 1.15f : 3.45f;
+        }
     }
 
     private void SyncBoreAndSightAlignment()
@@ -148,8 +156,10 @@ public class TacticalWeaponCustomizer : MonoBehaviour
             if (snMesh != null && !snMesh.gameObject.activeSelf) snMesh.gameObject.SetActive(true);
             opticGroup.transform.localPosition = new Vector3(0f, 0.062f, 0.14f);
             opticGroup.transform.localScale = new Vector3(1.15f, 1.15f, 1.85f);
-            suppressorMesh.transform.localPosition = new Vector3(0f, 0.012f, 0.96f);
-            suppressorMesh.transform.localScale = new Vector3(0.036f, 0.13f, 0.036f);
+            suppressorMesh.transform.localPosition = new Vector3(0f, 0.012f, 0.94f);
+            suppressorMesh.transform.localScale = new Vector3(0.036f, 0.11f, 0.036f);
+            laserModule.transform.localPosition = new Vector3(0.034f, -0.005f, 0.38f);
+            laserModule.transform.localScale = new Vector3(0.020f, 0.022f, 0.075f);
             holder.adsPosition = hasOptic ? new Vector3(0f, -0.062f, 0.08f) : new Vector3(0f, -0.034f, 0.22f);
             holder.adsFOV = hasOptic ? 20f : 48f;
         }
@@ -157,8 +167,10 @@ public class TacticalWeaponCustomizer : MonoBehaviour
         {
             opticGroup.transform.localPosition = new Vector3(0f, 0.058f, 0.11f);
             opticGroup.transform.localScale = new Vector3(0.68f, 0.68f, 0.55f);
-            suppressorMesh.transform.localPosition = new Vector3(0f, 0.020f, 0.32f);
-            suppressorMesh.transform.localScale = new Vector3(0.026f, 0.085f, 0.026f);
+            suppressorMesh.transform.localPosition = new Vector3(0f, 0.020f, 0.285f);
+            suppressorMesh.transform.localScale = new Vector3(0.024f, 0.052f, 0.024f);
+            laserModule.transform.localPosition = new Vector3(0f, -0.008f, 0.185f);
+            laserModule.transform.localScale = new Vector3(0.022f, 0.016f, 0.048f);
             holder.adsPosition = hasOptic ? new Vector3(0f, -0.058f, 0.22f) : new Vector3(0f, -0.056f, 0.32f);
             holder.adsFOV = hasOptic ? 56f : 64f;
         }
@@ -166,8 +178,10 @@ public class TacticalWeaponCustomizer : MonoBehaviour
         {
             opticGroup.transform.localPosition = new Vector3(0f, 0.076f, 0.12f);
             opticGroup.transform.localScale = Vector3.one;
-            suppressorMesh.transform.localPosition = new Vector3(0f, 0.012f, 0.72f);
-            suppressorMesh.transform.localScale = new Vector3(0.032f, 0.11f, 0.032f);
+            suppressorMesh.transform.localPosition = new Vector3(0f, 0.012f, 0.69f);
+            suppressorMesh.transform.localScale = new Vector3(0.032f, 0.095f, 0.032f);
+            laserModule.transform.localPosition = new Vector3(0.030f, 0.010f, 0.35f);
+            laserModule.transform.localScale = new Vector3(0.020f, 0.022f, 0.075f);
             holder.adsPosition = hasOptic ? new Vector3(0f, -0.076f, 0.09f) : new Vector3(0f, -0.080f, 0.26f);
             holder.adsFOV = hasOptic ? 42f : 55f;
         }
@@ -177,13 +191,26 @@ public class TacticalWeaponCustomizer : MonoBehaviour
 
     private void UpdateLaserRaycast()
     {
-        if (!hasLaser || laserBeam == null || firearm == null || firearm.playerCamera == null) return;
-        Vector3 start = laserModule.transform.position + laserModule.transform.forward * 0.04f;
-        Transform cam = firearm.playerCamera.transform;
-        Vector3 end = cam.position + cam.forward * 60f;
-        if (Physics.Raycast(cam.position, cam.forward, out RaycastHit hit, 60f, holder != null ? holder.environmentMask : ~0, QueryTriggerInteraction.Ignore))
+        if (!hasLaser || laserBeam == null || laserModule == null) return;
+        Vector3 start = laserModule.transform.position + laserModule.transform.forward * 0.045f;
+        Vector3 barrelDir = laserModule.transform.forward;
+
+        bool isAds = (Mouse.current != null && Mouse.current.rightButton.isPressed) || (holder != null && holder.currentMount != TacticalWeaponHolder.MountSide.None);
+        if (isAds && firearm != null && firearm.playerCamera != null && 0f >= inspectTimer)
         {
-            end = hit.point;
+            Transform cam = firearm.playerCamera.transform;
+            Vector3 convergePt = cam.position + cam.forward * 45f;
+            if (Physics.Raycast(cam.position, cam.forward, out RaycastHit cHit, 60f, holder != null ? holder.environmentMask : ~0, QueryTriggerInteraction.Ignore))
+            {
+                convergePt = cHit.point;
+            }
+            barrelDir = (convergePt - start).normalized;
+        }
+
+        Vector3 end = start + barrelDir * 55f;
+        if (Physics.Raycast(start, barrelDir, out RaycastHit hit, 55f, holder != null ? holder.environmentMask : ~0, QueryTriggerInteraction.Ignore))
+        {
+            if (!hit.transform.root.CompareTag("Player")) end = hit.point;
         }
         laserBeam.SetPosition(0, start);
         laserBeam.SetPosition(1, end);
@@ -191,6 +218,7 @@ public class TacticalWeaponCustomizer : MonoBehaviour
 
     void OnGUI()
     {
+        if (0.01f >= Time.timeScale) return;
         if (modHudStyle == null)
         {
             modHudStyle = new GUIStyle(GUI.skin.box);
@@ -202,6 +230,10 @@ public class TacticalWeaponCustomizer : MonoBehaviour
         GUI.Box(new Rect(Screen.width - 595f, Screen.height - 112f, 575f, 28f), txt, modHudStyle);
     }
 }
+
+
+
+
 
 
 

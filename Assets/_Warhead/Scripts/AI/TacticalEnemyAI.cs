@@ -5,7 +5,7 @@ public class TacticalEnemyAI : MonoBehaviour
     public float detectionRange = 55f;
     public float moveSpeed = 2.9f;
     public float fireInterval = 0.22f;
-    public float burstCooldown = 1.25f;
+    public float burstCooldown = 1.65f;
     public int burstCount = 3;
     public float accuracySpread = 0.045f;
     public bool IsEliminated { get { return eliminated; } }
@@ -18,6 +18,7 @@ public class TacticalEnemyAI : MonoBehaviour
     private float strafeDir = 1f;
     private bool eliminated = false;
     private float stunTimer = 0f;
+    private float enemyNextFrag = 11f;
 
     public void ApplyStun(float dur) { stunTimer = dur; }
     public void InitBot(Vector3 homePosition)
@@ -26,12 +27,12 @@ public class TacticalEnemyAI : MonoBehaviour
         health = GetComponent(typeof(TacticalHealth)) as TacticalHealth;
         GameObject p = GameObject.FindGameObjectWithTag("Player");
         if (p != null) playerTarget = p.transform;
-        strafeDir = (Random.value >= 0.5f) ? 1f : -1f;
+        strafeDir = (Random.value >= 0.5f) ? 1f : -1f; enemyNextFrag = Time.time + Random.Range(9f, 18f);
     }
 
     void Update()
     {
-        if (eliminated || playerTarget == null) return; if (stunTimer > 0f) { stunTimer -= Time.deltaTime; transform.localRotation = Quaternion.Euler(18f, transform.eulerAngles.y, 12f); return; }
+        if (eliminated || playerTarget == null) return; transform.position = new Vector3(transform.position.x, 0f, transform.position.z); if (stunTimer > 0f) { stunTimer -= Time.deltaTime; transform.localRotation = Quaternion.Euler(18f, transform.eulerAngles.y, 12f); return; }
 
         bool vestBroken = (health != null && 0.5f >= health.currentArmor);
         float targetScaleY = vestBroken ? 0.72f : 1.0f;
@@ -54,6 +55,12 @@ public class TacticalEnemyAI : MonoBehaviour
             if (dist >= 14f && !vestBroken) transform.position += transform.forward * (moveSpeed * 0.65f * Time.deltaTime);
             transform.position += transform.right * (strafeDir * moveSpeed * strafeMult * Time.deltaTime);
 
+                        if (Time.time >= enemyNextFrag && 22f >= dist && dist >= 8f)
+            {
+                enemyNextFrag = Time.time + Random.Range(14f, 24f);
+                TacticalFireSupport fs = FindAnyObjectByType(typeof(TacticalFireSupport)) as TacticalFireSupport;
+                if (fs != null) fs.BotTossFrag(eyeOrigin, playerTarget.position, false, "HOSTILE TROOPER");
+            }
             if (Time.time >= nextActionTime)
             {
                 if (0 >= shotsLeftInBurst) { shotsLeftInBurst = burstCount; nextActionTime = Time.time + burstCooldown; strafeDir = -strafeDir; }
@@ -68,7 +75,7 @@ public class TacticalEnemyAI : MonoBehaviour
         GameObject bObj = new GameObject("Enemy_Round");
         bObj.transform.position = origin + dir * 0.6f;
         TacticalBullet b = bObj.AddComponent(typeof(TacticalBullet)) as TacticalBullet;
-        b.Initialize(spreadDir, 420f, 14f, ~0, false);
+        b.Initialize(spreadDir, 420f, 8f, ~0, false); b.attackerTransform = transform; b.attackerLabel = gameObject.name.ToUpper() + " [AKM 7.62mm]";
     }
 
     public void OnEliminated()
@@ -97,9 +104,13 @@ public class TacticalEnemyAI : MonoBehaviour
     {
         eliminated = false;
         transform.localScale = Vector3.one;
-        transform.position = spawnPos;
+        transform.position = new Vector3(spawnPos.x, 0f, spawnPos.z);
         transform.rotation = Quaternion.identity;
         if (health != null) { health.currentHealth = health.maxHealth; health.currentArmor = 100f; }
     }
 }
+
+
+
+
 

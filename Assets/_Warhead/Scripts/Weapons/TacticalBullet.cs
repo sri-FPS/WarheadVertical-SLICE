@@ -8,6 +8,10 @@ public class TacticalBullet : MonoBehaviour
     public float maxLifetime = 4f;
     public LayerMask hitMask = ~0;
     public bool firedByPlayer = true;
+    public bool firedByAllyBot = false;
+    public Vector3 shooterOrigin;
+    public Transform attackerTransform;
+    public string attackerLabel = "HOSTILE TROOPER";
 
     private Vector3 velocity;
     private float timer = 0f;
@@ -18,6 +22,7 @@ public class TacticalBullet : MonoBehaviour
         damage = bulletDamage;
         hitMask = mask;
         firedByPlayer = fromPlayer;
+        shooterOrigin = transform.position;
 
         Shader s = Shader.Find("Sprites/Default");
         if (s != null)
@@ -48,7 +53,7 @@ public class TacticalBullet : MonoBehaviour
             bool hitPlayer = root.CompareTag("Player") || (root.GetComponent(typeof(TacticalPlayerController)) != null);
             bool hitBot = root.GetComponent(typeof(TacticalEnemyAI)) != null;
 
-            if ((firedByPlayer && hitPlayer) || (!firedByPlayer && hitBot))
+            if (((firedByPlayer || firedByAllyBot) && (hitPlayer || (root.GetComponent(typeof(TacticalFriendlyBot)) != null))) || (!firedByPlayer && hitBot))
             {
                 transform.position += step;
                 return;
@@ -56,21 +61,26 @@ public class TacticalBullet : MonoBehaviour
 
             if (!hitPlayer && !hitBot) SpawnBulletHoleAndSpark(hit.point, hit.normal);
 
+                        TacticalVehicleHitbox vhb = hit.collider.GetComponentInParent(typeof(TacticalVehicleHitbox)) as TacticalVehicleHitbox;
+            if (vhb != null)
+            {
+                vhb.OnVehicleShot(damage, firedByPlayer && !firedByAllyBot);
+                SpawnBulletHoleAndSpark(hit.point, hit.normal);
+                Destroy(gameObject);
+                return;
+            }
             TacticalHitbox hb = hit.collider.GetComponent(typeof(TacticalHitbox)) as TacticalHitbox;
             if (hb != null)
             {
-                hb.ApplyHit(damage, hit.point, firedByPlayer);
+                hb.ApplyHit(damage, hit.point, firedByPlayer && !firedByAllyBot);
             }
             else
             {
                 TacticalHealth hp = hit.collider.GetComponentInParent(typeof(TacticalHealth)) as TacticalHealth;
                 if (hp != null)
                 {
-                    hp.TakeDamage(damage, false, firedByPlayer);
-                    if (!firedByPlayer && hp.isPlayer && velocity.sqrMagnitude >= 0.01f)
-                    {
-                        hp.NotifyDamageOrigin(transform.position - velocity.normalized * 4f);
-                    }
+                    hp.TakeDamage(damage, false, firedByPlayer && !firedByAllyBot);
+                    if (!firedByPlayer && hp.isPlayer) { hp.NotifyIncomingHit(shooterOrigin, attackerTransform, attackerLabel, damage); }
                 }
             }
 
@@ -105,3 +115,7 @@ public class TacticalBullet : MonoBehaviour
         Destroy(spark, 0.06f);
     }
 }
+
+
+
+

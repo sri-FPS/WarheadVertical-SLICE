@@ -774,6 +774,8 @@ GameObject:
   - component: {fileID: 1212984839}
   - component: {fileID: 1212984838}
   - component: {fileID: 1212984841}
+  - component: {fileID: 1212984843}
+  - component: {fileID: 1212984842}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -882,6 +884,36 @@ MonoBehaviour:
   currentArmor: 0
   totalKills: 0
   currentStreak: 0
+--- !u!114 &1212984842
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1212984837}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5757dc2382e72bd4b9ff7236201394a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TacticalMissionMenu
+  menuOpen: 1
+  gameModeIndex: 0
+--- !u!114 &1212984843
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1212984837}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff0fa7ce32e4b3e45a787e475b428124, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TacticalHeavyTurret
+  turretPosition: {x: 0, y: 3.2, z: -7.8}
+  fireRateRPM: 480
+  bulletDamage: 95
+  muzzleVelocity: 890
 --- !u!1 &1227047767
 GameObject:
   m_ObjectHideFlags: 0
@@ -894,6 +926,12 @@ GameObject:
   - component: {fileID: 1227047768}
   - component: {fileID: 1227047770}
   - component: {fileID: 1227047771}
+  - component: {fileID: 1227047772}
+  - component: {fileID: 1227047773}
+  - component: {fileID: 1227047774}
+  - component: {fileID: 1227047775}
+  - component: {fileID: 1227047777}
+  - component: {fileID: 1227047776}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -959,6 +997,87 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TacticalRadarHUD
   radarRange: 50
   radarSize: 148
+--- !u!114 &1227047772
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1227047767}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b83ca822ef987154ea3b3175a6127db5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TacticalPBRAtmosphere
+--- !u!114 &1227047773
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1227047767}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08370637fc0d96f47bcc1ce85b711285, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TacticalFireSupport
+  squadOrderMode: 0
+  hasPingTarget: 0
+  pingPosition: {x: 0, y: 0, z: 0}
+--- !u!114 &1227047774
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1227047767}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de9bc66be4de4f845bef315f0af11c0e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TacticalFieldVehicles
+  jeepSpawnPos: {x: -8.5, y: 0, z: -6}
+  cratePos: {x: 4.5, y: 0, z: -6.5}
+--- !u!114 &1227047775
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1227047767}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e02204b04c371844bc41ed15bad386a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TacticalAirDefenseSystem
+  samPos: {x: 9.5, y: 0, z: -5.5}
+  chopperMaxHP: 600
+--- !u!114 &1227047776
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1227047767}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e8e09059a404414cbeeca40b273e3e1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TacticalBreachC4
+--- !u!114 &1227047777
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1227047767}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cbf12de2d0223f74cb88152ec213f2b1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TacticalNightOpsNVG
+  isNightRaid: 0
+  nvgActive: 0
 --- !u!1 &1500587735
 GameObject:
   m_ObjectHideFlags: 0
@@ -1015,23 +1134,26 @@ MonoBehaviour:
   recoilPivot: {fileID: 1500587736}
   weaponHolder: {fileID: 0}
   playerController: {fileID: 0}
+  muzzleFlashMesh: {fileID: 0}
   magazineSize: 30
   reserveAmmo: 120
   infiniteReserveAmmo: 1
+  isFullAuto: 1
+  isSuppressed: 0
+  attachmentRecoilMult: 1
+  hipSpreadDegrees: 2.8
   fireRateRPM: 600
   muzzleVelocity: 715
   bulletDamage: 38
   tacticalReloadTime: 1.8
   dryReloadTime: 2.3
+  swapCockDelay: 0.65
   verticalRecoil: 1.65
   horizontalRecoil: 0.65
   kickbackDistance: 0.045
   recoilRecoverySpeed: 12
   mountedRecoilMultiplier: 0.35
   adsRecoilMultiplier: 0.72
-  isFullAuto: 1
-  isSuppressed: 0
-  muzzleFlashMesh: {fileID: 0}
 --- !u!114 &1500587738
 MonoBehaviour:
   m_ObjectHideFlags: 0

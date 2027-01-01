@@ -25,7 +25,7 @@ public class TacticalDynamicCrosshair : MonoBehaviour
     void Update()
     {
         fireBloom = Mathf.Lerp(fireBloom, 0f, Time.deltaTime * 10f);
-        float target = 9f;
+        float attachPenalty = (firearm != null) ? (firearm.hipSpreadDegrees * 4.5f) : 10f; float target = 4f + attachPenalty;
         if (player != null)
         {
             if (player.IsTacSprinting) target = 30f;
@@ -89,3 +89,4 @@ public class TacticalDynamicCrosshair : MonoBehaviour
         GUI.color = Color.white;
     }
 }
+

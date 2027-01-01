@@ -114,7 +114,7 @@ public class TacticalLoadoutManager : MonoBehaviour
         if (activeSlot == slot) return;
         activeSlot = slot;
         for (int i = 0; 3 != i; i++) if (weaponVisuals[i] != null) weaponVisuals[i].SetActive(i == slot);
-        if (firearm == null || holder == null) return;
+        if (firearm == null || holder == null) return; firearm.TriggerBoltCock(0.35f);
 
         if (slot == 0)
         {
@@ -145,3 +145,4 @@ public class TacticalLoadoutManager : MonoBehaviour
         }
     }
 }
+

@@ -47,7 +47,7 @@ public class TacticalEquipment : MonoBehaviour
 
         GameObject handle = GameObject.CreatePrimitive(PrimitiveType.Cube);
         handle.layer = gameObject.layer; handle.transform.SetParent(knifeModel.transform, false);
-        handle.transform.localPosition = new Vector3(0f, 0f, 0f);
+        handle.transform.localPosition = Vector3.zero;
         handle.transform.localScale = new Vector3(0.026f, 0.034f, 0.13f);
         Destroy(handle.GetComponent(typeof(Collider)));
         (handle.GetComponent(typeof(Renderer)) as Renderer).material.color = new Color(0.08f, 0.08f, 0.08f);
@@ -70,7 +70,7 @@ public class TacticalEquipment : MonoBehaviour
     }
     void Update()
     {
-        if (Keyboard.current == null || playerCamera == null) return;
+        if (0.01f >= Time.timeScale || Keyboard.current == null || playerCamera == null) return;
         if (grenadeCooldown > 0f) grenadeCooldown = Mathf.Max(0f, grenadeCooldown - Time.deltaTime);
 
         if (Keyboard.current.gKey.wasPressedThisFrame && 0f >= grenadeCooldown && !isCookingFrag)
@@ -87,6 +87,7 @@ public class TacticalEquipment : MonoBehaviour
             {
                 float remainingFuse = Mathf.Max(0.15f, maxFuseTime - cookedTime);
                 ThrowFragGrenade(remainingFuse);
+                BroadcastCallout("OPERATOR (YOU): \"FRAG OUT!!\"");
                 isCookingFrag = false;
                 grenadeCooldown = 0.75f;
             }
@@ -96,7 +97,9 @@ public class TacticalEquipment : MonoBehaviour
         {
             grenadeCooldown = 0.85f;
             ThrowFlashbang();
+            BroadcastCallout("OPERATOR (YOU): \"FLASHBANG OUT!!\"");
         }
+
         if (Keyboard.current.vKey.wasPressedThisFrame && 0f >= meleeTimer)
         {
             meleeTimer = 0.32f;
@@ -121,6 +124,12 @@ public class TacticalEquipment : MonoBehaviour
         }
     }
 
+    private void BroadcastCallout(string line)
+    {
+        TacticalFireSupport fs = FindAnyObjectByType(typeof(TacticalFireSupport)) as TacticalFireSupport;
+        if (fs != null) fs.BroadcastFragOut(line, true);
+    }
+
     private void ExecuteMeleeStrike()
     {
         if (Physics.SphereCast(playerCamera.transform.position, 0.32f, playerCamera.transform.forward, out RaycastHit hit, meleeRange, ~0, QueryTriggerInteraction.Ignore))
@@ -134,7 +143,6 @@ public class TacticalEquipment : MonoBehaviour
             }
         }
     }
-
     private void ThrowFragGrenade(float fuseLeft)
     {
         GameObject frag = GameObject.CreatePrimitive(PrimitiveType.Capsule);
@@ -148,12 +156,24 @@ public class TacticalEquipment : MonoBehaviour
         Rigidbody rb = frag.AddComponent(typeof(Rigidbody)) as Rigidbody;
         rb.mass = 1.2f; rb.linearDamping = 0.25f; rb.angularDamping = 1.8f;
         rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
-        Vector3 throwDir = (playerCamera.transform.forward + Vector3.up * 0.14f).normalized;
-        rb.linearVelocity = throwDir * throwSpeed;
+        rb.linearVelocity = (playerCamera.transform.forward + Vector3.up * 0.14f).normalized * throwSpeed;
         rb.angularVelocity = new Vector3(8f, 3f, 5f);
 
         TacticalFragFuse fuse = frag.AddComponent(typeof(TacticalFragFuse)) as TacticalFragFuse;
         fuse.InitFuse(fuseLeft, 8.5f, 180f, equipAudio, explosionClip);
+    }
+
+    private void ThrowFlashbang()
+    {
+        GameObject fb = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        fb.name = "Tactical_Flashbang";
+        fb.transform.position = playerCamera.transform.position + playerCamera.transform.forward * 0.65f;
+        fb.transform.localScale = new Vector3(0.07f, 0.075f, 0.07f);
+        (fb.GetComponent(typeof(Renderer)) as Renderer).material.color = new Color(0.75f, 0.78f, 0.8f);
+        Rigidbody rb = fb.AddComponent(typeof(Rigidbody)) as Rigidbody;
+        rb.mass = 0.6f; rb.linearVelocity = (playerCamera.transform.forward + Vector3.up * 0.12f).normalized * (throwSpeed * 1.05f);
+        TacticalFlashFuse ff = fb.AddComponent(typeof(TacticalFlashFuse)) as TacticalFlashFuse;
+        ff.InitFlash(1.6f, 12f, equipAudio, pinClip);
     }
 
     private AudioClip BuildWhooshClip()
@@ -182,18 +202,6 @@ public class TacticalEquipment : MonoBehaviour
         }
         AudioClip c = AudioClip.Create("FragBoom", l, 1, r, false); c.SetData(d, 0); return c;
     }
-    private void ThrowFlashbang()
-    {
-        GameObject fb = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        fb.name = "Tactical_Flashbang";
-        fb.transform.position = playerCamera.transform.position + playerCamera.transform.forward * 0.65f;
-        fb.transform.localScale = new Vector3(0.07f, 0.075f, 0.07f);
-        (fb.GetComponent(typeof(Renderer)) as Renderer).material.color = new Color(0.75f, 0.78f, 0.8f);
-        Rigidbody rb = fb.AddComponent(typeof(Rigidbody)) as Rigidbody;
-        rb.mass = 0.6f; rb.linearVelocity = (playerCamera.transform.forward + Vector3.up * 0.12f).normalized * (throwSpeed * 1.05f);
-        TacticalFlashFuse ff = fb.AddComponent(typeof(TacticalFlashFuse)) as TacticalFlashFuse;
-        ff.InitFlash(1.6f, 12f, equipAudio, pinClip);
-    }
 }
 
 public class TacticalFlashFuse : MonoBehaviour
@@ -209,7 +217,6 @@ public class TacticalFlashFuse : MonoBehaviour
         Destroy(burst.GetComponent(typeof(Collider)));
         (burst.GetComponent(typeof(Renderer)) as Renderer).material.color = Color.white;
         Destroy(burst, 0.12f);
-
         Collider[] cols = Physics.OverlapSphere(transform.position, rad);
         for (int i = 0; cols.Length != i; i++)
         {
@@ -219,10 +226,11 @@ public class TacticalFlashFuse : MonoBehaviour
         Destroy(gameObject);
     }
 }
+
 public class TacticalFragFuse : MonoBehaviour
 {
     private float fuse; private float radius; private float maxDmg;
-    private AudioSource audioSrc; private AudioClip clip; private Rigidbody rb;
+    private AudioSource audioSrc; private AudioClip clip; private Rigidbody rb; public bool byPlayerOwner = true;
     public void InitFuse(float t, float r, float d, AudioSource src, AudioClip c)
     {
         fuse = t; radius = r; maxDmg = d; audioSrc = src; clip = c;
@@ -238,12 +246,11 @@ public class TacticalFragFuse : MonoBehaviour
         Destroy(flash.GetComponent(typeof(Collider)));
         (flash.GetComponent(typeof(Renderer)) as Renderer).material.color = new Color(1f, 0.45f, 0.05f);
         Destroy(flash, 0.14f);
-
         Collider[] hits = Physics.OverlapSphere(transform.position, radius);
         for (int i = 0; hits.Length != i; i++)
         {
             TacticalHealth hp = hits[i].GetComponentInParent(typeof(TacticalHealth)) as TacticalHealth;
-            if (hp != null && !hp.isPlayer) hp.TakeDamage(maxDmg * Mathf.Clamp01(1f - (Vector3.Distance(transform.position, hp.transform.position) / radius)), false, true);
+            if (hp != null && !hp.isPlayer) hp.TakeDamage(maxDmg * Mathf.Clamp01(1f - (Vector3.Distance(transform.position, hp.transform.position) / radius)), false, byPlayerOwner);
             Rigidbody hRb = hits[i].attachedRigidbody;
             if (hRb != null) hRb.AddExplosionForce(520f, transform.position, radius);
         }

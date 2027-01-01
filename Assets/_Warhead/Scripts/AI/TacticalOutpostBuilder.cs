@@ -41,13 +41,24 @@ public class TacticalOutpostBuilder : MonoBehaviour
         Block("Wall_East", new Vector3(48f, 2.5f, 15f), Vector3.zero, new Vector3(1f, 5f, 66f), concrete);
         Block("Wall_West", new Vector3(-48f, 2.5f, 15f), Vector3.zero, new Vector3(1f, 5f, 66f), concrete);
 
-        Block("SouthTower_Deck", new Vector3(0f, 3.2f, -10f), Vector3.zero, new Vector3(8f, 0.4f, 6f), bunker);
-        Block("SouthTower_Ramp", new Vector3(-6.5f, 1.6f, -10f), new Vector3(0f, 0f, -26f), new Vector3(8f, 0.3f, 2.6f), bunker);
-        Block("SouthTower_Parapet", new Vector3(0f, 4.0f, -7.2f), Vector3.zero, new Vector3(8f, 1.1f, 0.4f), sandbag);
+        Block("SouthTower_Deck", new Vector3(0f, 3.0f, -10f), Vector3.zero, new Vector3(8f, 0.4f, 6f), bunker);
+        Block("SouthTower_Pillar1", new Vector3(-3.6f, 1.5f, -7.4f), Vector3.zero, new Vector3(0.5f, 3.0f, 0.5f), concrete);
+        Block("SouthTower_Pillar2", new Vector3(3.6f, 1.5f, -7.4f), Vector3.zero, new Vector3(0.5f, 3.0f, 0.5f), concrete);
+        Block("SouthTower_Pillar3", new Vector3(-3.6f, 1.5f, -12.6f), Vector3.zero, new Vector3(0.5f, 3.0f, 0.5f), concrete);
+        Block("SouthTower_Pillar4", new Vector3(3.6f, 1.5f, -12.6f), Vector3.zero, new Vector3(0.5f, 3.0f, 0.5f), concrete);
+        Block("SouthTower_Stairs", new Vector3(-6.8f, 1.5f, -10f), new Vector3(0f, 0f, 28f), new Vector3(6.8f, 0.35f, 2.8f), concrete);
+        Block("SouthTower_ParapetL", new Vector3(-2.6f, 3.75f, -7.2f), Vector3.zero, new Vector3(2.8f, 1.1f, 0.4f), sandbag);
+        Block("SouthTower_ParapetR", new Vector3(2.6f, 3.75f, -7.2f), Vector3.zero, new Vector3(2.8f, 1.1f, 0.4f), sandbag);
+        Block("SouthTower_SpiderSill", new Vector3(0f, 3.35f, -7.2f), Vector3.zero, new Vector3(2.4f, 0.3f, 0.4f), sandbag);
+        GameObject oldCube = GameObject.Find("Cube"); if (oldCube != null) oldCube.SetActive(false);
+        GameObject oldCube1 = GameObject.Find("Cube (1)"); if (oldCube1 != null) oldCube1.SetActive(false);
 
-        Block("NorthTower_Deck", new Vector3(0f, 3.2f, 42f), Vector3.zero, new Vector3(8f, 0.4f, 6f), bunker);
-        Block("NorthTower_ParapetL", new Vector3(-2.5f, 4.0f, 39.2f), Vector3.zero, new Vector3(2.8f, 1.1f, 0.4f), sandbag);
-        Block("NorthTower_ParapetR", new Vector3(2.5f, 4.0f, 39.2f), Vector3.zero, new Vector3(2.8f, 1.1f, 0.4f), sandbag);
+        Block("NorthTower_Deck", new Vector3(0f, 3.0f, 42f), Vector3.zero, new Vector3(8f, 0.4f, 6f), bunker);
+        Block("NorthTower_Pillar1", new Vector3(-3.6f, 1.5f, 39.4f), Vector3.zero, new Vector3(0.5f, 3.0f, 0.5f), concrete);
+        Block("NorthTower_Pillar2", new Vector3(3.6f, 1.5f, 39.4f), Vector3.zero, new Vector3(0.5f, 3.0f, 0.5f), concrete);
+        Block("NorthTower_Stairs", new Vector3(6.8f, 1.5f, 42f), new Vector3(0f, 0f, -28f), new Vector3(6.8f, 0.35f, 2.8f), concrete);
+        Block("NorthTower_ParapetL", new Vector3(-2.5f, 3.75f, 39.2f), Vector3.zero, new Vector3(2.8f, 1.1f, 0.4f), sandbag);
+        Block("NorthTower_ParapetR", new Vector3(2.5f, 3.75f, 39.2f), Vector3.zero, new Vector3(2.8f, 1.1f, 0.4f), sandbag);
 
         Block("Bunker_Alpha_Wall1", new Vector3(-14f, 1.4f, 19.5f), Vector3.zero, new Vector3(6f, 2.8f, 0.5f), bunker);
         Block("Bunker_Alpha_Cover", new Vector3(-10.5f, 0.55f, 16f), Vector3.zero, new Vector3(0.5f, 1.1f, 5f), sandbag);
@@ -82,6 +93,7 @@ public class TacticalOutpostBuilder : MonoBehaviour
 
     void OnGUI()
     {
+        if (0.01f >= Time.timeScale) return; TacticalMissionMenu mm = GetComponent(typeof(TacticalMissionMenu)) as TacticalMissionMenu; if (mm != null && mm.gameModeIndex == 1) return;
         if (topHudStyle == null)
         {
             topHudStyle = new GUIStyle(GUI.skin.box);
@@ -92,6 +104,11 @@ public class TacticalOutpostBuilder : MonoBehaviour
         string bState = (bravoControl >= 99f) ? "SECURED" : (Mathf.FloorToInt(bravoControl) + "%");
         string banner = "DOMINATION  |  TASK FORCE: " + Mathf.FloorToInt(teamScore) + "   HOSTILES: " + Mathf.FloorToInt(enemyScore) + "\n[A] ALPHA: " + aState + "     [B] BRAVO: " + bState;
         GUI.backgroundColor = new Color(0.05f, 0.07f, 0.09f, 0.88f);
-        GUI.Box(new Rect((Screen.width - 420f) * 0.5f, 14f, 420f, 46f), banner, topHudStyle);
+        GUI.Box(new Rect(Mathf.Max(166f, (Screen.width - 330f) * 0.5f), 14f, 330f, 42f), banner, topHudStyle);
     }
 }
+
+
+
+
+

@@ -82,10 +82,17 @@ public class TacticalPlayerController : MonoBehaviour
         else transform.Rotate(Vector3.up * yawSide);
     }
 
+    public void CancelSprintForCombat()
+    {
+        sprintToggleState = 0;
+        IsSprinting = false;
+        IsTacSprinting = false;
+    }
+
     public void ReleaseMountLock() { isMountLocked = false; mountCamRollTarget = 0f; }
     void Update()
     {
-        if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked)
+        if (Time.timeScale > 0.01f && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked)
         {
             Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
         }
@@ -221,4 +228,6 @@ public class TacticalPlayerController : MonoBehaviour
         leanPivot.localPosition = Vector3.Lerp(leanPivot.localPosition, new Vector3(-currentLean * maxLeanOffset, 0f, 0f), Time.deltaTime * 14f);
     }
 }
+
+
 
